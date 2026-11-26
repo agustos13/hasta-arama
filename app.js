@@ -368,8 +368,12 @@
   });
   $('f').addEventListener('submit', function (e) { e.preventDefault(); input.blur(); input2.value = ''; run(); });
 
-  /* ---- 2. arama: KUH sekmesi "Özellikler" sütununda serbest metin ---- */
+  /* ---- 2. arama: notlarda serbest metin (KUH ameliyat "Özellikler" + AH Poliklinik "Notlar") ---- */
   var input2 = $('q2'), timer2 = null, MAX_FEATURE_ROWS = 100;
+  var NOTE_SOURCES = [
+    { code: 'KUH', field: 'ozellik', label: 'KUH ameliyat' },
+    { code: 'POL_AH', field: 'not', label: 'AH poliklinik' }
+  ];
   function runFeature() {
     var q = input2.value.trim();
     clearTimeout(timer2);
@@ -378,14 +382,16 @@
     out.innerHTML = '<div class="status"><div class="spinner"></div>Aranıyor…</div>';
     loadData(false).then(function (t) {
       if (my !== reqId) return;
-      var tokens = C.norm(q).split(' ').filter(String);
-      var hits = t.KUH.rows.filter(function (x) {
-        var f = C.norm(x.rec.ozellik);
-        return f && tokens.every(function (tk) { return f.indexOf(tk) !== -1; });
+      var tokens = C.norm(q).split(' ').filter(String), hits = [];
+      NOTE_SOURCES.forEach(function (src) {
+        (t[src.code] ? t[src.code].rows : []).forEach(function (x) {
+          var f = C.norm(x.rec[src.field]);
+          if (f && tokens.every(function (tk) { return f.indexOf(tk) !== -1; })) hits.push({ x: x, src: src });
+        });
       });
       hits.sort(function (a, b) {
-        var ta = C.parseDate(a.rec.tarih), tb = C.parseDate(b.rec.tarih);
-        return (isNaN(tb) ? -Infinity : tb) - (isNaN(ta) ? -Infinity : ta) || b.rec.row - a.rec.row;
+        var ta = C.parseDate(a.x.rec.tarih), tb = C.parseDate(b.x.rec.tarih);
+        return (isNaN(tb) ? -Infinity : tb) - (isNaN(ta) ? -Infinity : ta) || b.x.rec.row - a.x.rec.row;
       });
       renderFeature(hits, q);
     }).catch(function (e) { if (my === reqId) showError(e); });
@@ -393,17 +399,23 @@
   function renderFeature(hits, q) {
     copyTexts = [];
     if (!hits.length) {
-      out.innerHTML = '<div class="card"><p class="lead">KUH ameliyat listesinin <b>Özellikler</b> sütununda “' + esc(q) + '” geçen kayıt bulunamadı.</p></div>';
+      out.innerHTML = '<div class="card"><p class="lead">KUH ameliyat (Özellikler) ve AH poliklinik (Notlar) notlarında “' + esc(q) + '” geçen kayıt bulunamadı.</p></div>';
       return;
     }
-    var html = '<div class="note"><b>KUH</b> ameliyat listesinde Özellikler sütununda “' + esc(q) + '” geçen <b>' + hits.length + '</b> kayıt' +
-      (hits.length > MAX_FEATURE_ROWS ? ' (en yeni ' + MAX_FEATURE_ROWS + ' tanesi gösteriliyor)' : '') + '. Hastanın tüm bilgileri için adına dokunun.</div>';
-    hits.slice(0, MAX_FEATURE_ROWS).forEach(function (x) {
-      var o = x.rec;
-      html += '<section class="card kuh fres"><div class="name"><button class="pname" data-q="' + esc(x.proto || x.name) + '">' + esc(x.name || '(ad yok)') + '</button></div>' +
-        (x.proto ? '<div class="proto">Protokol: KUH ' + esc(x.proto) + '</div>' : '') +
-        row('Tarih', o.tarih, true) + row('Tanı', o.tani) + row('Ameliyat', o.islem) + row('Doktor', o.doktor) + row('Özellikler', o.ozellik) +
-        link(o.url, 'KUH satır ' + o.row) + '</section>';
+    var per = NOTE_SOURCES.map(function (src) {
+      var n = hits.filter(function (h) { return h.src === src; }).length;
+      return n ? src.label + ' ' + n : '';
+    }).filter(String).join(', ');
+    var html = '<div class="note">Notlarda “' + esc(q) + '” geçen <b>' + hits.length + '</b> kayıt (' + per + ')' +
+      (hits.length > MAX_FEATURE_ROWS ? ', en yeni ' + MAX_FEATURE_ROWS + ' tanesi gösteriliyor' : '') + '. Hastanın tüm bilgileri için adına dokunun.</div>';
+    hits.slice(0, MAX_FEATURE_ROWS).forEach(function (h) {
+      var x = h.x, o = x.rec, ah = h.src.code === 'POL_AH';
+      html += '<section class="card ' + (ah ? 'ah' : 'kuh') + ' fres"><div class="name"><button class="pname" data-q="' + esc(x.proto || x.name) + '">' + esc(x.name || '(ad yok)') + '</button></div>' +
+        '<div class="proto">' + esc(h.src.label) + (x.proto ? ' · Protokol: ' + esc(x.proto) : '') + '</div>' +
+        (ah
+          ? row('Tarih', o.tarih, true) + row('Doktor', o.doktor) + row('Randevu türü', o.randevu) + row('Karar', o.karar) + row('Notlar', o.not)
+          : row('Tarih', o.tarih, true) + row('Tanı', o.tani) + row('Ameliyat', o.islem) + row('Doktor', o.doktor) + row('Özellikler', o.ozellik)) +
+        link(o.url, (ah ? 'AH poliklinik' : 'KUH') + ' satır ' + o.row) + '</section>';
     });
     out.innerHTML = html;
   }
