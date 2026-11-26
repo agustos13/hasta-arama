@@ -386,7 +386,10 @@
       NOTE_SOURCES.forEach(function (src) {
         (t[src.code] ? t[src.code].rows : []).forEach(function (x) {
           var f = C.norm(src.fields.map(function (k) { return x.rec[k] || ''; }).join(' | '));
-          if (f && tokens.every(function (tk) { return f.indexOf(tk) !== -1; })) hits.push({ x: x, src: src });
+          if (f && tokens.every(function (tk) { return f.indexOf(tk) !== -1; })) {
+            var g = C.norm(x.rec.gonderen || '');
+            hits.push({ x: x, src: src, byGonderen: !!g && tokens.every(function (tk) { return g.indexOf(tk) !== -1; }) });
+          }
         });
       });
       hits.sort(function (a, b) {
@@ -413,7 +416,9 @@
       html += '<section class="card ' + (ah ? 'ah' : 'kuh') + ' fres"><div class="name"><button class="pname" data-q="' + esc(x.proto || x.name) + '">' + esc(x.name || '(ad yok)') + '</button></div>' +
         '<div class="proto">' + esc(h.src.label) + (x.proto ? ' · Protokol: ' + esc(x.proto) : '') + '</div>' +
         (ah
-          ? row('Tarih', o.tarih, true) + row('Doktor', o.doktor) + row('Randevu türü', o.randevu) + row('Gönderen', o.gonderen) + row('Karar', o.karar) + row('Notlar', o.not)
+          ? (h.byGonderen ? row('Gönderen', o.gonderen, true) : '') +
+            row('Tarih', o.tarih, true) + row('Doktor', o.doktor) + row('Randevu türü', o.randevu) +
+            (h.byGonderen ? '' : row('Gönderen', o.gonderen)) + row('Karar', o.karar) + row('Notlar', o.not)
           : row('Tarih', o.tarih, true) + row('Tanı', o.tani) + row('Ameliyat', o.islem) + row('Doktor', o.doktor) + row('Özellikler', o.ozellik)) +
         link(o.url, (ah ? 'AH poliklinik' : 'KUH') + ' satır ' + o.row) + '</section>';
     });
