@@ -239,7 +239,7 @@
   }
   function poliFields(L, name) {
     var f = L.hosp === 'AH'
-      ? [['Tarih', L.tarih, true], ['İsim', name], ['Doktor', L.doktor], ['Randevu türü', L.randevu], ['Karar', L.karar], ['Notlar', L.not]]
+      ? [['Tarih', L.tarih, true], ['İsim', name], ['Doktor', L.doktor], ['Randevu türü', L.randevu], ['Gönderen', L.gonderen], ['Karar', L.karar], ['Notlar', L.not]]
       : [['Tarih', L.tarih, true], ['İsim', name], ['Doktor', L.doktor], ['Tanı', L.tani], ['İstenen', L.istenen],
          ['Hasta sonuç', L.hastaSonuc], ['Doktor sonuç', L.doktorSonuc], ['Özellik', L.ozellik]];
     return name === null ? f.filter(function (x) { return x[0] !== 'İsim'; }) : f;
@@ -371,8 +371,8 @@
   /* ---- 2. arama: notlarda serbest metin (KUH ameliyat "Özellikler" + AH Poliklinik "Notlar") ---- */
   var input2 = $('q2'), timer2 = null, MAX_FEATURE_ROWS = 100;
   var NOTE_SOURCES = [
-    { code: 'KUH', field: 'ozellik', label: 'KUH ameliyat' },
-    { code: 'POL_AH', field: 'not', label: 'AH poliklinik' }
+    { code: 'KUH', fields: ['ozellik'], label: 'KUH ameliyat' },
+    { code: 'POL_AH', fields: ['not', 'gonderen'], label: 'AH poliklinik' }
   ];
   function runFeature() {
     var q = input2.value.trim();
@@ -385,7 +385,7 @@
       var tokens = C.norm(q).split(' ').filter(String), hits = [];
       NOTE_SOURCES.forEach(function (src) {
         (t[src.code] ? t[src.code].rows : []).forEach(function (x) {
-          var f = C.norm(x.rec[src.field]);
+          var f = C.norm(src.fields.map(function (k) { return x.rec[k] || ''; }).join(' | '));
           if (f && tokens.every(function (tk) { return f.indexOf(tk) !== -1; })) hits.push({ x: x, src: src });
         });
       });
@@ -399,7 +399,7 @@
   function renderFeature(hits, q) {
     copyTexts = [];
     if (!hits.length) {
-      out.innerHTML = '<div class="card"><p class="lead">KUH ameliyat (Özellikler) ve AH poliklinik (Notlar) notlarında “' + esc(q) + '” geçen kayıt bulunamadı.</p></div>';
+      out.innerHTML = '<div class="card"><p class="lead">KUH ameliyat (Özellikler) ve AH poliklinik (Notlar, Gönderen) sütunlarında “' + esc(q) + '” geçen kayıt bulunamadı.</p></div>';
       return;
     }
     var per = NOTE_SOURCES.map(function (src) {
@@ -413,7 +413,7 @@
       html += '<section class="card ' + (ah ? 'ah' : 'kuh') + ' fres"><div class="name"><button class="pname" data-q="' + esc(x.proto || x.name) + '">' + esc(x.name || '(ad yok)') + '</button></div>' +
         '<div class="proto">' + esc(h.src.label) + (x.proto ? ' · Protokol: ' + esc(x.proto) : '') + '</div>' +
         (ah
-          ? row('Tarih', o.tarih, true) + row('Doktor', o.doktor) + row('Randevu türü', o.randevu) + row('Karar', o.karar) + row('Notlar', o.not)
+          ? row('Tarih', o.tarih, true) + row('Doktor', o.doktor) + row('Randevu türü', o.randevu) + row('Gönderen', o.gonderen) + row('Karar', o.karar) + row('Notlar', o.not)
           : row('Tarih', o.tarih, true) + row('Tanı', o.tani) + row('Ameliyat', o.islem) + row('Doktor', o.doktor) + row('Özellikler', o.ozellik)) +
         link(o.url, (ah ? 'AH poliklinik' : 'KUH') + ' satır ' + o.row) + '</section>';
     });

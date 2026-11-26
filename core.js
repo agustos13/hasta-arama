@@ -30,7 +30,7 @@
     { code: 'POL_KUH', hosp: 'KUH', gid: 5459645, sheet: 'KUH Poliklinik', lastCol: 'L',
       cols: { tarih: 'B', protokol: 'C', ad: 'D', doktor: 'E', tani: 'H', istenen: 'I', hastaSonuc: 'J', doktorSonuc: 'K', ozellik: 'L' } },
     { code: 'POL_AH', hosp: 'AH', gid: 1947900112, sheet: 'AH Poliklinik', lastCol: 'J',
-      cols: { protokol: 'B', tarih: 'C', ad: 'D', doktor: 'E', randevu: 'G', karar: 'I', not: 'J' } }
+      cols: { protokol: 'B', tarih: 'C', ad: 'D', doktor: 'E', randevu: 'G', gonderen: 'H', karar: 'I', not: 'J' } }
   ];
   // Aynı ad soyadlı farklı hastalar: önce protokol, yoksa tarih ('until' dahil) ile ayrılır.
   var NAMESAKES = {
