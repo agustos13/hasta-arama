@@ -366,9 +366,61 @@
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
   });
-  $('f').addEventListener('submit', function (e) { e.preventDefault(); input.blur(); run(); });
+  $('f').addEventListener('submit', function (e) { e.preventDefault(); input.blur(); input2.value = ''; run(); });
+
+  /* ---- 2. arama: KUH sekmesi "Özellikler" sütununda serbest metin ---- */
+  var input2 = $('q2'), timer2 = null, MAX_FEATURE_ROWS = 100;
+  function runFeature() {
+    var q = input2.value.trim();
+    clearTimeout(timer2);
+    if (q.length < 2) { out.innerHTML = ''; return; }
+    var my = ++reqId;
+    out.innerHTML = '<div class="status"><div class="spinner"></div>Aranıyor…</div>';
+    loadData(false).then(function (t) {
+      if (my !== reqId) return;
+      var tokens = C.norm(q).split(' ').filter(String);
+      var hits = t.KUH.rows.filter(function (x) {
+        var f = C.norm(x.rec.ozellik);
+        return f && tokens.every(function (tk) { return f.indexOf(tk) !== -1; });
+      });
+      hits.sort(function (a, b) {
+        var ta = C.parseDate(a.rec.tarih), tb = C.parseDate(b.rec.tarih);
+        return (isNaN(tb) ? -Infinity : tb) - (isNaN(ta) ? -Infinity : ta) || b.rec.row - a.rec.row;
+      });
+      renderFeature(hits, q);
+    }).catch(function (e) { if (my === reqId) showError(e); });
+  }
+  function renderFeature(hits, q) {
+    copyTexts = [];
+    if (!hits.length) {
+      out.innerHTML = '<div class="card"><p class="lead">KUH ameliyat listesinin <b>Özellikler</b> sütununda “' + esc(q) + '” geçen kayıt bulunamadı.</p></div>';
+      return;
+    }
+    var html = '<div class="note"><b>KUH</b> ameliyat listesinde Özellikler sütununda “' + esc(q) + '” geçen <b>' + hits.length + '</b> kayıt' +
+      (hits.length > MAX_FEATURE_ROWS ? ' (en yeni ' + MAX_FEATURE_ROWS + ' tanesi gösteriliyor)' : '') + '. Hastanın tüm bilgileri için adına dokunun.</div>';
+    hits.slice(0, MAX_FEATURE_ROWS).forEach(function (x) {
+      var o = x.rec;
+      html += '<section class="card kuh fres"><div class="name"><button class="pname" data-q="' + esc(x.proto || x.name) + '">' + esc(x.name || '(ad yok)') + '</button></div>' +
+        (x.proto ? '<div class="proto">Protokol: KUH ' + esc(x.proto) + '</div>' : '') +
+        row('Tarih', o.tarih, true) + row('Tanı', o.tani) + row('Ameliyat', o.islem) + row('Doktor', o.doktor) + row('Özellikler', o.ozellik) +
+        link(o.url, 'KUH satır ' + o.row) + '</section>';
+    });
+    out.innerHTML = html;
+  }
+  $('f2').addEventListener('submit', function (e) { e.preventDefault(); input2.blur(); input.value = ''; runFeature(); });
+  input2.addEventListener('input', function () {
+    clearTimeout(timer2);
+    input.value = '';
+    if (input2.value.trim().length >= 3) timer2 = setTimeout(runFeature, 500);
+    else if (!input2.value.trim()) { reqId++; out.innerHTML = ''; }
+  });
+  out.addEventListener('click', function (e) {
+    var b = e.target.closest('.pname'); if (!b) return;
+    input.value = b.dataset.q; input2.value = ''; window.scrollTo(0, 0); run();
+  });
   input.addEventListener('input', function () {
     clearTimeout(timer);
+    input2.value = '';
     if (input.value.trim().length >= 3) timer = setTimeout(run, 500);
     else if (!input.value.trim()) { reqId++; out.innerHTML = ''; }
   });
