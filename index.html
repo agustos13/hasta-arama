@@ -41,8 +41,11 @@
     border-radius: 0; padding: 12px 18px; font-weight: 500; border-bottom: 1px solid var(--line); }
   #panel button:last-child { border-bottom: 0; }
   form { display: flex; gap: 8px; }
-  .hero { display: none; background: #fff; border-radius: 14px; margin: 0 0 10px; overflow: hidden; }
-  .hero img { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+  .hero { display: none; border-radius: 14px; margin: 0 0 10px; overflow: hidden; }
+  .hero img { display: block; width: 100%; }
+  /* Görsellerin üstünde hafif şeffaf katman: sayfa rengiyle %35 örtülür */
+  .hero, .home figure { position: relative; }
+  .hero::after, .home figure::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: .35; pointer-events: none; }
   body:has(#out .home) .hero, body.signed-out .hero { display: block; }
   body:has(#out .home) header { position: static; }
   .home { display: flex; flex-direction: column; gap: 16px; }
@@ -130,7 +133,7 @@
   <div id="status"></div>
 </header>
 <main id="out"><div class="status"><div class="spinner"></div>Yükleniyor…</div></main>
-<script src="core.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="core.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
