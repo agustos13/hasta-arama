@@ -181,8 +181,8 @@
   // Boş ekran: iki hastanenin fotoğrafı
   function showHome() {
     out.innerHTML = '<div class="home">' +
-      '<figure><img src="kuh.jpg" alt="Koç Üniversitesi Hastanesi"><figcaption>Koç Üniversitesi Hastanesi</figcaption></figure>' +
-      '<figure><img src="ah.jpg" alt="Amerikan Hastanesi"><figcaption>Amerikan Hastanesi</figcaption></figure></div>';
+      '<figure><img src="kuh.jpg" alt="Koç Üniversitesi Hastanesi"></figure>' +
+      '<figure><img src="ah.jpg" alt="Amerikan Hastanesi"></figure></div>';
   }
   function showLogin(msg) {
     document.body.classList.add('signed-out');
