@@ -178,6 +178,12 @@
     if (!document.hidden && loadedAt && statusEl.textContent.indexOf('Son güncelleme') === 0) showUpdated();
   });
 
+  // Boş ekran: iki hastanenin fotoğrafı
+  function showHome() {
+    out.innerHTML = '<div class="home">' +
+      '<figure><img src="kuh.jpg" alt="Koç Üniversitesi Hastanesi"><figcaption>Koç Üniversitesi Hastanesi</figcaption></figure>' +
+      '<figure><img src="ah.jpg" alt="Amerikan Hastanesi"><figcaption>Amerikan Hastanesi</figcaption></figure></div>';
+  }
   function showLogin(msg) {
     document.body.classList.add('signed-out');
     out.innerHTML = '<div class="card login"><div class="name">Hasta Arama</div>' +
@@ -200,7 +206,7 @@
   function run() {
     var q = input.value.trim();
     clearTimeout(timer);
-    if (q.length < 2) { out.innerHTML = ''; return; }
+    if (q.length < 2) { showHome(); return; }
     var my = ++reqId;
     out.innerHTML = '<div class="status"><div class="spinner"></div>Aranıyor…</div>';
     loadData(false)
@@ -377,7 +383,7 @@
   function runFeature() {
     var q = input2.value.trim();
     clearTimeout(timer2);
-    if (q.length < 2) { out.innerHTML = ''; return; }
+    if (q.length < 2) { showHome(); return; }
     var my = ++reqId;
     out.innerHTML = '<div class="status"><div class="spinner"></div>Aranıyor…</div>';
     loadData(false).then(function (t) {
@@ -429,7 +435,7 @@
     clearTimeout(timer2);
     input.value = '';
     if (input2.value.trim().length >= 3) timer2 = setTimeout(runFeature, 500);
-    else if (!input2.value.trim()) { reqId++; out.innerHTML = ''; }
+    else if (!input2.value.trim()) { reqId++; showHome(); }
   });
   out.addEventListener('click', function (e) {
     var b = e.target.closest('.pname'); if (!b) return;
@@ -439,7 +445,7 @@
     clearTimeout(timer);
     input2.value = '';
     if (input.value.trim().length >= 3) timer = setTimeout(run, 500);
-    else if (!input.value.trim()) { reqId++; out.innerHTML = ''; }
+    else if (!input.value.trim()) { reqId++; showHome(); }
   });
   var panel = $('panel');
   $('menu').addEventListener('click', function (e) { e.stopPropagation(); panel.classList.toggle('open'); });
@@ -471,8 +477,8 @@
     if (!lsGet(LS.hint)) {
       api('https://www.googleapis.com/oauth2/v3/userinfo').then(function (u) { if (u.email) lsSet(LS.hint, u.email); }).catch(function () {});
     }
-    out.innerHTML = '';   // ilk yükleme durumu üstteki satırda ("Tablolar yükleniyor…") gösteriliyor
-    loadData(false).then(function () { if (!out.innerHTML) input.focus(); }, showError);
+    showHome();   // ilk yükleme durumu üstteki satırda ("Tablolar yükleniyor…") gösteriliyor
+    loadData(false).then(function () { if (out.querySelector('.home')) input.focus(); }, showError);
   }
   if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(function () {});
   start();
