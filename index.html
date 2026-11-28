@@ -48,9 +48,9 @@
   .hero::after, .home figure::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: .35; pointer-events: none; }
   body:has(#out .home) .hero, body.signed-out .hero { display: block; }
   body:has(#out .home) header { position: static; }
-  .home { display: flex; flex-direction: column; gap: 16px; }
+  .home { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .home figure { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
-  .home img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .home img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .home figcaption { padding: 8px 12px; font-size: 15px; color: var(--muted); }
   #f2 { margin-top: 8px; }
   #f2 input { font-size: 16px; padding: 9px 12px; }
@@ -133,7 +133,7 @@
   <div id="status"></div>
 </header>
 <main id="out"><div class="status"><div class="spinner"></div>Yükleniyor…</div></main>
-<script src="core.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="core.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
