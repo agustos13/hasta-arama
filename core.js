@@ -22,15 +22,18 @@
   var PLANNED = [
     { code: 'PLAN_KUH', hosp: 'KUH', gid: 809604028, sheet: 'KUH Ameliyat', lastCol: 'M',
       cols: { tarih: 'B', protokol: 'C', ad: 'D', doktor: 'E', tani: 'G', planlanan: 'H', kabul: 'J', not: 'M' } },
-    { code: 'PLAN_AH', hosp: 'AH', gid: 188292691, sheet: 'AH ameliyat', lastCol: 'L',
-      cols: { protokol: 'B', tarih: 'C', ad: 'D', doktor: 'E', planlanan: 'G', kabul: 'H', ameliyatTarihi: 'I', yer: 'J', not: 'L' } }
+    // AH sekmeleri başlık adıyla okunur (sütun sırası değişse de çalışır)
+    { code: 'PLAN_AH', hosp: 'AH', gid: 188292691, sheet: 'AH ameliyat', lastCol: 'Z',
+      cols: { tarih: 'Tarih', protokol: 'Protokol No', ad: 'Hasta', doktor: 'Doktor', planlanan: 'Planlanan Ameliyat',
+              kabul: 'Kabul Etti mi?', yer: 'AH/ KUH', ameliyatTarihi: 'Ameliyat Tarihi', not: 'Notlar' } }
   ];
   // Poliklinik listeleri
   var POLI = [
     { code: 'POL_KUH', hosp: 'KUH', gid: 5459645, sheet: 'KUH Poliklinik', lastCol: 'L',
       cols: { tarih: 'B', protokol: 'C', ad: 'D', doktor: 'E', tani: 'H', istenen: 'I', hastaSonuc: 'J', doktorSonuc: 'K', ozellik: 'L' } },
-    { code: 'POL_AH', hosp: 'AH', gid: 1947900112, sheet: 'AH Poliklinik', lastCol: 'J',
-      cols: { protokol: 'B', tarih: 'C', ad: 'D', doktor: 'E', randevu: 'G', gonderen: 'H', karar: 'I', not: 'J' } }
+    { code: 'POL_AH', hosp: 'AH', gid: 1947900112, sheet: 'AH Poliklinik', lastCol: 'Z',
+      cols: { protokol: 'Protokol No', tarih: 'Randevu Tarihi', ad: 'Hasta Adı Soyadı', doktor: 'Doktor', randevu: 'Randevu Türü',
+              gonderen: 'Gönderen', karar: 'Karar', not: 'Notlar' } }
   ];
   // Aynı ad soyadlı farklı hastalar: önce protokol, yoksa tarih ('until' dahil) ile ayrılır.
   var NAMESAKES = {
@@ -56,8 +59,9 @@
       ref.split('').forEach(function (ch) { n = n * 26 + ch.charCodeAt(0) - 64; });
       return n - 1;
     }
-    var t = norm(ref);
-    for (var i = 0; i < headers.length; i++) if (norm(headers[i]) === t) return i;
+    var key = function (x) { return norm(x).replace(/[^a-z0-9]/g, ''); };
+    var t = key(ref);
+    for (var i = 0; i < headers.length; i++) if (key(headers[i]) === t) return i;
     throw new Error(sheet + ' sekmesinde "' + ref + '" sütunu bulunamadı');
   }
 

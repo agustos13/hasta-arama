@@ -239,7 +239,7 @@
   }
   function planFields(L, name) {
     if (L.hosp === 'AH') return [['Tarih', L.tarih, true], ['İsim', name], ['Planlanan ameliyat', L.planlanan], ['Doktor', L.doktor],
-      ['Kabul etti mi', L.kabul], ['Ameliyat tarihi', L.ameliyatTarihi], ['Ameliyat yeri', L.yer], ['Not', L.not]];
+      ['Kabul etti mi', L.kabul], ['Ameliyat tarihi', L.ameliyatTarihi], ['AH/KUH', L.yer], ['Not', L.not]];
     return [['Tarih', L.tarih, true], ['İsim', name], ['Tanı', L.tani], ['Planlanan ameliyat', L.planlanan],
       ['Doktor', L.doktor], ['Kabul etti mi', L.kabul], ['Not', L.not]];
   }
@@ -378,6 +378,7 @@
   var input2 = $('q2'), timer2 = null, MAX_FEATURE_ROWS = 100;
   var NOTE_SOURCES = [
     { code: 'KUH', fields: ['ozellik'], label: 'KUH ameliyat' },
+    { code: 'PLAN_AH', fields: ['not'], label: 'AH ameliyat planlama' },
     { code: 'POL_AH', fields: ['not', 'gonderen'], label: 'AH poliklinik' }
   ];
   function runFeature() {
@@ -408,7 +409,7 @@
   function renderFeature(hits, q) {
     copyTexts = [];
     if (!hits.length) {
-      out.innerHTML = '<div class="card"><p class="lead">KUH ameliyat (Özellikler) ve AH poliklinik (Notlar, Gönderen) sütunlarında “' + esc(q) + '” geçen kayıt bulunamadı.</p></div>';
+      out.innerHTML = '<div class="card"><p class="lead">KUH ameliyat (Özellikler), AH ameliyat planlama (Notlar) ve AH poliklinik (Notlar, Gönderen) sütunlarında “' + esc(q) + '” geçen kayıt bulunamadı.</p></div>';
       return;
     }
     var per = NOTE_SOURCES.map(function (src) {
@@ -418,15 +419,17 @@
     var html = '<div class="note">Notlarda “' + esc(q) + '” geçen <b>' + hits.length + '</b> kayıt (' + per + ')' +
       (hits.length > MAX_FEATURE_ROWS ? ', en yeni ' + MAX_FEATURE_ROWS + ' tanesi gösteriliyor' : '') + '. Hastanın tüm bilgileri için adına dokunun.</div>';
     hits.slice(0, MAX_FEATURE_ROWS).forEach(function (h) {
-      var x = h.x, o = x.rec, ah = h.src.code === 'POL_AH';
+      var x = h.x, o = x.rec, ah = h.src.code !== 'KUH', code = h.src.code;
       html += '<section class="card ' + (ah ? 'ah' : 'kuh') + ' fres"><div class="name"><button class="pname" data-q="' + esc(x.proto || x.name) + '">' + esc(x.name || '(ad yok)') + '</button></div>' +
         '<div class="proto">' + esc(h.src.label) + (x.proto ? ' · Protokol: ' + esc(x.proto) : '') + '</div>' +
         (ah
-          ? (h.byGonderen ? row('Gönderen', o.gonderen, true) : '') +
-            row('Tarih', o.tarih, true) + row('Doktor', o.doktor) + row('Randevu türü', o.randevu) +
-            (h.byGonderen ? '' : row('Gönderen', o.gonderen)) + row('Karar', o.karar) + row('Notlar', o.not)
+          ? (code === 'PLAN_AH'
+            ? row('Tarih', o.tarih, true) + row('Planlanan ameliyat', o.planlanan) + row('Doktor', o.doktor) + row('Kabul etti mi', o.kabul) +
+              row('Ameliyat tarihi', o.ameliyatTarihi) + row('AH/KUH', o.yer) + row('Notlar', o.not)
+            : (h.byGonderen ? row('Gönderen', o.gonderen, true) : '') +
+              row('Tarih', o.tarih, true) + row('Doktor', o.doktor) + row('Randevu türü', o.randevu) + row('Karar', o.karar) + row('Notlar', o.not))
           : row('Tarih', o.tarih, true) + row('Tanı', o.tani) + row('Ameliyat', o.islem) + row('Doktor', o.doktor) + row('Özellikler', o.ozellik)) +
-        link(o.url, (ah ? 'AH poliklinik' : 'KUH') + ' satır ' + o.row) + '</section>';
+        link(o.url, (ah ? h.src.label : 'KUH') + ' satır ' + o.row) + '</section>';
     });
     out.innerHTML = html;
   }
